@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#063c9b">
+<title>Simulatore lotteria</title>
+<style>
+:root{--blue:#0645ad;--deep:#062c70;--ice:#eaf3ff;--pale:#f7fbff;--gold:#f5c95c;--ink:#102b55;--muted:#5e7396;--line:#d9e7fb;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:radial-gradient(circle at 10% 5%,#fff 0,transparent 30%),linear-gradient(145deg,#e9f3ff,#cfe2ff 55%,#f8fbff);overflow-x:hidden}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.55;background-image:radial-gradient(3px 3px at 20px 30px,#fff 99%,transparent),radial-gradient(2px 2px at 80px 110px,#fff 99%,transparent),radial-gradient(2px 2px at 150px 70px,#fff 99%,transparent),radial-gradient(3px 3px at 220px 180px,#fff 99%,transparent);background-size:260px 220px;animation:snow 18s linear infinite}
+@keyframes snow{to{background-position:0 440px}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:auto;padding:28px 20px 56px}
+header{display:flex;align-items:center;justify-content:center;gap:18px;text-align:left;margin:8px auto 24px}
+.crest{width:88px;height:110px;object-fit:contain;filter:drop-shadow(0 5px 7px #0a3d8a22)}
+.kicker{text-transform:uppercase;letter-spacing:.22em;font-size:.72rem;font-weight:900;color:var(--blue)}
+h1{margin:2px 0 0;font-size:clamp(2rem,5vw,3.65rem);line-height:.98;letter-spacing:-.055em;color:var(--deep)}
+h1 span{color:var(--blue)}.subtitle{margin:9px 0 0;color:#365b91;font-weight:650}
+.tag{display:inline-flex;align-items:center;gap:7px;margin-top:11px;padding:6px 12px;border-radius:30px;background:#fff9e7;border:1px solid #f4d98a;color:#805b08;font-size:.76rem;font-weight:850}
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(310px,.75fr);gap:20px;align-items:start}
+.panel{background:#ffffffed;border:1px solid #fff;border-radius:25px;box-shadow:0 18px 55px #174b8c16;overflow:hidden}
+.draw-panel{padding:clamp(20px,4vw,38px);text-align:center;position:relative}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;color:var(--muted);font-size:.78rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.counter{background:var(--ice);padding:7px 11px;border-radius:20px;color:var(--blue);white-space:nowrap}
+.prize-label{margin:27px 0 6px;color:var(--muted);font-size:.85rem;font-weight:800;text-transform:uppercase;letter-spacing:.12em}
+.prize{min-height:62px;margin:0 auto 16px;max-width:650px;font-size:clamp(1.25rem,3vw,2rem);font-weight:900;line-height:1.18;color:var(--deep)}
+.number-box{position:relative;display:grid;place-items:center;min-height:205px;margin:12px auto 22px;max-width:580px;border-radius:24px;border:2px dashed #9dbce9;background:linear-gradient(135deg,#f8fbff,#e6f1ff);overflow:hidden}
+.number-box:before,.number-box:after{content:"✦";position:absolute;color:#c2d9fa;font-size:2.4rem}.number-box:before{top:15px;left:22px}.number-box:after{bottom:12px;right:24px}
+.number{font-size:clamp(5rem,17vw,9rem);font-weight:1000;letter-spacing:-.08em;line-height:1;color:var(--blue);font-variant-numeric:tabular-nums;text-shadow:0 5px 0 #c8dcfb}
+.number.spinning{animation:pop .16s ease-in-out infinite alternate}
+@keyframes pop{from{transform:translateY(-3px) scale(.98);filter:blur(.6px)}to{transform:translateY(3px) scale(1.02);filter:blur(0)}}
+.hint{font-size:.9rem;color:var(--muted);margin:0 0 20px}
+button{font:inherit;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s,opacity .15s}
+button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}
+.primary{width:min(100%,420px);padding:17px 22px;border-radius:15px;background:linear-gradient(135deg,#0753c8,#06347f);color:white;font-size:1.05rem;font-weight:900;box-shadow:0 9px 20px #0645ad38}
+.primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 13px 25px #0645ad45}
+.secondary{padding:10px 14px;border-radius:11px;background:#edf4ff;color:var(--blue);font-weight:800}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sidebar{display:grid;gap:20px}.side-panel{padding:21px 22px}
+.section-title{margin:0 0 14px;font-size:1.08rem;color:var(--deep);display:flex;align-items:center;justify-content:space-between}
+.progress{height:8px;background:#e6effb;border-radius:20px;overflow:hidden;margin:10px 0 15px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,#0c55c4,#69a4f6);border-radius:20px;transition:width .4s}
+.prize-list{list-style:none;padding:0;margin:0;display:grid;gap:9px;max-height:330px;overflow:auto}
+.prize-list li{display:flex;gap:10px;align-items:flex-start;font-size:.85rem;line-height:1.3;color:#3e5c86;padding:8px 9px;border-radius:10px;background:#f7faff}
+.prize-list li.current{background:#eaf2ff;outline:1px solid #b8d1f5;color:var(--deep);font-weight:800}
+.prize-list li.done{color:#7890ad}.prize-list .idx{flex:0 0 48px;height:23px;border-radius:50%;display:grid;place-items:center;background:#dceaff;color:var(--blue);font-size:.72rem;font-weight:900}
+.winners{width:100%;border-collapse:collapse;font-size:.84rem}.winners th{text-align:left;color:#7990ae;font-size:.69rem;text-transform:uppercase;letter-spacing:.08em;padding:8px 5px;border-bottom:1px solid var(--line)}.winners td{padding:11px 5px;border-bottom:1px solid #edf2fa;vertical-align:top}.winners tr:last-child td{border:0}.win-num{font-weight:950;color:var(--blue);font-size:1.03rem;font-variant-numeric:tabular-nums}.winner-name{font-weight:800;color:var(--deep)}.empty{text-align:center;padding:22px 8px;color:#8296b2;font-size:.85rem}
+.table-wrap{max-height:310px;overflow:auto}
+.export-note{margin:10px 0 0;color:#7188a8;font-size:.75rem;line-height:1.45}
+.settings-panel{padding:22px;margin:0 0 20px}
+.settings-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.settings-grid{display:grid;grid-template-columns:220px 1fr;gap:18px;margin-top:17px}
+.field label{margin-bottom:7px}.field input{padding:11px 12px}
+.prize-editor{display:grid;gap:9px}
+.prize-edit-row{display:grid;grid-template-columns:minmax(0,1fr) 105px 42px;gap:8px;align-items:center}
+.prize-edit-row input{min-width:0;padding:11px 10px}
+.remove-prize{height:42px;border-radius:10px;background:#fff0f0;color:#b33b3b;font-weight:900}
+.settings-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.settings-lock{font-size:.77rem;color:#7188a8;margin:12px 0 0}
+@media(max-width:650px){.settings-grid{grid-template-columns:1fr}.prize-edit-row{grid-template-columns:minmax(0,1fr) 78px 38px}}
+.foot{text-align:center;margin:24px 0 0;color:#58749d;font-size:.78rem;font-weight:650}
+.modal-backdrop{position:fixed;inset:0;z-index:10;background:#061a3dcc;display:none;align-items:center;justify-content:center;padding:18px}.modal-backdrop.show{display:flex}
+.modal{width:min(100%,440px);background:white;border-radius:23px;padding:27px;box-shadow:0 25px 80px #00153666;text-align:center;animation:modalIn .25s ease-out}
+@keyframes modalIn{from{opacity:0;transform:translateY(15px) scale(.96)}to{opacity:1;transform:none}}
+.modal .trophy{font-size:2.7rem}.modal h2{margin:8px 0;color:var(--deep)}.modal .drawn{font-size:3.6rem;font-weight:1000;color:var(--blue);line-height:1.1}.modal .modal-prize{color:#5a7193;font-weight:750;margin:8px 0 18px}
+label{display:block;text-align:left;font-size:.8rem;font-weight:850;color:#4d6385;margin:0 0 7px}
+input{width:100%;padding:14px 13px;border:1.5px solid #cbdcf3;border-radius:12px;font:inherit;color:var(--ink);outline:none}input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #0b55c51a}
+.modal .primary{margin-top:13px}.cancel{margin-top:10px;background:transparent;color:#7890ad;font-weight:750;padding:9px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);z-index:20;background:#102f62;color:white;padding:12px 17px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;font-size:.85rem;font-weight:750;box-shadow:0 8px 25px #001b4a33}.toast.show{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;z-index:15;top:-15px;width:9px;height:14px;pointer-events:none;animation:fall 2.4s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(760deg);opacity:.1}}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.sidebar{grid-template-columns:1fr 1fr}.sidebar .panel:last-child{grid-column:1/-1}}
+@media(max-width:560px){.wrap{padding:18px 12px 35px}header{gap:10px}.crest{width:65px;height:84px}.kicker{font-size:.6rem}h1{font-size:2rem}.subtitle{font-size:.82rem}.sidebar{grid-template-columns:1fr}.sidebar .panel:last-child{grid-column:auto}.draw-panel{padding:19px 14px}.number-box{min-height:170px}.topline{font-size:.67rem}}
+@media print{body{background:white}.snow,.primary,.actions,.modal-backdrop,.foot{display:none!important}.wrap{max-width:none;padding:0}.layout{display:block}.draw-panel,.sidebar .panel{box-shadow:none;border:1px solid #ddd;margin-bottom:12px}.sidebar{display:block}.side-panel{break-inside:avoid}.table-wrap{max-height:none}}
+[hidden]{display:none!important}.brand-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-top:20px}.brand-grid input,.brand-grid select{display:block;margin-top:6px;width:100%}.brand-grid input[type=color]{height:44px;padding:4px}.brand-grid select{padding:12px;border:1px solid #ccdcef;border-radius:10px}body{background:linear-gradient(145deg,#fff,var(--ice))}.primary{background:linear-gradient(135deg,var(--blue),var(--deep))}.number{font-size:clamp(3rem,12vw,8rem)}@media print{#setup{display:none!important}}[hidden]{display:none!important}
+
+.series-row{display:grid;grid-template-columns:1fr 48px 1fr 1fr 36px;gap:5px;margin:8px 0;align-items:center}.series-row input{min-width:0;padding:8px 4px}.series-row input[type=color]{height:40px}.series-row button{height:36px}.series-badge{display:inline-block;border-radius:12px;padding:.2em .45em;color:white;text-shadow:0 1px 3px #000;background:var(--blue);font-size:.55em;vertical-align:middle;letter-spacing:0}.number{font-size:clamp(2rem,9vw,6rem);overflow-wrap:anywhere;max-width:100%}.modal .drawn{overflow-wrap:anywhere}.settings-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}@media(max-width:700px){.settings-grid{grid-template-columns:1fr}}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="snow"></div>
+<main class="wrap">
+<header>
+<img class="crest" alt="Logo organizzatore" hidden>
+<div><div class="kicker"></div><h1>Lotteria</h1><p class="subtitle"></p><div class="tag"></div></div>
+</header>
+<section class="panel settings-panel" id="setup">
+<div class="settings-head">
+  <h2 class="section-title" style="margin:0">⚙️ Impostazioni lotteria</h2>
+  <span class="counter" id="settingsStatus">Configurazione iniziale</span>
+</div>
+<div class="brand-grid"><label>Nome lotteria<input id="brandTitle" maxlength="60" value="Lotteria"></label><label>Organizzatore<input id="brandOrg" maxlength="70" value=""></label><label>Sottotitolo<input id="brandSub" maxlength="100" value=""></label><label>Messaggio finale<input id="brandEnd" maxlength="100" value="Grazie per aver partecipato!"></label><label>Colore primario<input type="color" id="brandPrimary" value="#0645ad"></label><label>Colore secondario<input type="color" id="brandSecondary" value="#062c70"></label><label>Colore sfondo<input type="color" id="brandBg" value="#eaf3ff"></label><label>Tema<select id="brandTheme"><option value="neutral">Neutro</option><option value="christmas">Natalizio</option></select></label><label>Logo personalizzato<input type="file" id="brandLogo" accept="image/png,image/jpeg,image/webp"></label><div><button class="secondary" id="removeLogo">Rimuovi logo</button> <button class="secondary" id="preset">Ripristina impostazioni</button></div></div><div class="settings-grid">
+  <div class="field">
+    <label for="ticketMode">Modalità biglietti</label><select id="ticketMode" style="width:100%;padding:12px;margin-bottom:12px"><option value="single">Numerazione semplice</option><option value="multi">Serie / colori combinati</option></select><div id="singleTickets"><label for="ticketCountInput">Numero totale di biglietti</label>
+    <input id="ticketCountInput" type="number" min="1" max="1000000" step="1" value="1000"></div><div id="multiTickets" hidden><div id="seriesEditor"></div><button class="secondary" id="addSeries" type="button">＋ Aggiungi serie</button><p id="seriesTotal"></p></div>
+    <p class="export-note">I numeri estratti saranno compresi tra 1 e il totale dei biglietti.</p>
+  </div>
+  <div class="field">
+    <label>Elenco premi · dal più importante al meno importante</label>
+    <p class="export-note">Inserisci il primo premio in cima. Le estrazioni partiranno dall’ultimo premio e termineranno con il primo. Ogni unità ha un numero di premio distinto.</p><div class="prize-editor" id="prizeEditor"></div>
+    <div class="settings-actions">
+      <button class="secondary" id="addPrizeBtn" type="button">＋ Aggiungi premio</button>
+      <button class="primary" id="saveSettingsBtn" type="button" style="width:auto;padding:11px 16px;font-size:.9rem">Salva e avvia lotteria</button>
+    </div>
+  </div>
+</div>
+<p class="settings-lock" id="settingsLock">Puoi modificare biglietti e premi finché non inizi l'estrazione. Dopo il primo numero, la configurazione viene bloccata per proteggere i risultati.</p>
+</section>
+<div class="layout" id="live" hidden>
+<section class="panel draw-panel">
+<div class="topline"><span>Estrazione in corso</span><span class="counter" id="counter">0 premi assegnati</span></div>
+<div class="prize-label">Il prossimo premio in palio</div>
+<h2 class="prize" id="currentPrize">Primo premio</h2>
+<div class="number-box"><div class="number" id="numberDisplay">?</div></div>
+<p class="hint" id="hint">Premi il pulsante per sorteggiare un numero da 1 a 1000.</p>
+<p class="export-note">Nessun nome viene richiesto: verranno registrati esclusivamente numero vincente e premio.</p>
+<button class="primary" id="drawBtn">🎁 Sorteggia il prossimo premio</button>
+<div class="actions">
+<button class="secondary" id="printBtn">🖨️ Stampa risultati</button>
+<button class="secondary" id="csvBtn">⬇️ Esporta CSV</button>
+<button class="secondary" id="poster45Btn">📱 Grafica 4:5</button>
+<button class="secondary" id="poster916Btn">📲 Grafica 9:16</button>
+<button class="secondary" id="resetBtn">↻ Reset / nuova lotteria</button>
+</div>
+</section>
+<aside class="sidebar">
+<section class="panel side-panel">
+<h3 class="section-title">🎁 I premi <span id="progressText" style="font-size:.75rem;color:#7188a8">0%</span></h3>
+<div class="progress"><i id="progressBar" style="width:0%"></i></div>
+<ol class="prize-list" id="prizeList"></ol>
+</section>
+<section class="panel side-panel">
+<h3 class="section-title">🏆 Numeri vincenti <span id="winnerCount" style="font-size:.75rem;color:#7188a8">0</span></h3>
+<div class="table-wrap"><table class="winners"><thead><tr><th>Premio</th><th>Numero vincente</th></tr></thead><tbody id="winnerRows"><tr><td colspan="2" class="empty">I numeri vincenti appariranno qui dopo le estrazioni.</td></tr></tbody></table></div>
+<p class="export-note">Per tutelare la privacy, vengono pubblicati soltanto il numero estratto e la categoria del premio. Nessun nominativo viene richiesto o salvato.</p>
+</section>
+</aside>
+</div>
+<p class="foot">Grazie per aver partecipato!</p>
+</main>
+<div class="modal-backdrop" id="winnerModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal"><div class="trophy">🏆</div><h2 id="modalTitle">Numero estratto!</h2><div class="drawn" id="drawnNumber">000</div><div class="modal-prize" id="modalPrize"></div>
+<p style="color:#5e7396;font-size:.9rem;line-height:1.5;margin:12px 0 18px">Il numero è stato registrato tra i vincitori. Nessun nominativo viene richiesto né salvato.</p>
+<button class="primary" id="confirmDraw">Conferma e passa al premio successivo</button>
+</div></div>
+<div class="toast" id="toast"></div>
+<script>
+const DEFAULT_PRIZES = [""];
+const STORAGE_KEY = "lotteria_universale_v6";
+const $ = id => document.getElementById(id);
+let config = {ticketCount:1000, mode:"single",series:[], prizes:DEFAULT_PRIZES.map((description,i)=>({id:"p"+(i+1),description,quantity:1}))};
+let winners = [];
+let pending = null;
+let busy = false;
+const defaults={title:"Lotteria",org:"",sub:"",end:"Grazie per aver partecipato!",primary:"#0645ad",secondary:"#062c70",bg:"#eaf3ff",theme:"neutral",logo:""};
+let brand={...defaults}, configured=false, draftLogo=brand.logo;
+const fields={title:"brandTitle",org:"brandOrg",sub:"brandSub",end:"brandEnd",primary:"brandPrimary",secondary:"brandSecondary",bg:"brandBg",theme:"brandTheme"};
+function fillBrand(){for(const [k,id] of Object.entries(fields))$(id).value=brand[k];draftLogo=brand.logo;}
+function applyBrand(){document.documentElement.style.setProperty("--blue",brand.primary);document.documentElement.style.setProperty("--deep",brand.secondary);document.documentElement.style.setProperty("--ice",brand.bg);document.querySelector("h1").textContent=brand.title;document.querySelector(".kicker").textContent=brand.org;document.querySelector(".subtitle").textContent=`${config.ticketCount} biglietti · ${slots().length} premi`;document.querySelector(".tag").textContent=brand.sub;document.querySelector(".tag").hidden=!brand.sub;document.querySelector(".foot").textContent=brand.end;document.querySelector(".snow").hidden=brand.theme!=="christmas";const img=document.querySelector(".crest");img.hidden=!brand.logo;if(brand.logo)img.src=brand.logo;else img.removeAttribute("src");document.title=brand.title;$("setup").hidden=configured;$("live").hidden=!configured;}
+$("brandLogo").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const bitmap=await createImageBitmap(f);const c=document.createElement("canvas");const scale=Math.min(1,500/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext("2d").drawImage(bitmap,0,0,c.width,c.height);draftLogo=c.toDataURL("image/png");toast("Logo caricato");}catch{toast("Immagine non valida");}};
+$("removeLogo").onclick=()=>{draftLogo="";$("brandLogo").value="";toast("Logo rimosso");};
+$("preset").onclick=()=>{brand={...defaults};config={ticketCount:1000,mode:"single",series:[],prizes:DEFAULT_PRIZES.map((description,i)=>({id:"p"+(i+1),description,quantity:1}))};fillBrand();renderEditor();applyBrand();save();};
+
+function makeId(){return "p"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function slots(){
+ const out=[];
+ config.prizes.forEach(p=>{for(let i=0;i<p.quantity;i++)out.push({prizeId:p.id,prize:p.description,unit:i+1,rank:out.length+1});});
+ return out.reverse();
+}
+function save(){
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({config,winners,brand,configured}));$("settingsStatus").textContent="✓ Salvato nel browser";}
+ catch(e){$("settingsStatus").textContent="Errore di salvataggio";}
+}
+function load(){
+ try{
+  let raw=localStorage.getItem(STORAGE_KEY)||localStorage.getItem("lotteria_universale_v5");
+  if(raw){
+   const data=JSON.parse(raw);brand={...defaults,...data.brand};configured=!!data.configured;
+   if(data.config&&Array.isArray(data.config.prizes)){
+    config={ticketCount:Number(data.config.ticketCount)||1000,mode:data.config.mode||"single",series:data.config.series||[],prizes:data.config.prizes.filter(p=>p&&typeof p.description==="string").map((p,i)=>({id:String(p.id||"p"+(i+1)),description:p.description,quantity:Math.max(1,Math.floor(Number(p.quantity)||1))}))};
+   }
+   if(Array.isArray(data.winners))winners=data.winners;
+  }
+ }catch(e){winners=[];}
+ winners=winners.filter(w=>Number.isInteger(w.number)&&validTicket(w)&&typeof w.prize==="string").map(w=>({number:w.number,series:w.series||"",color:w.color||"",prize:w.prize,prizeId:w.prizeId||config.prizes.find(p=>p.description===w.prize)?.id||config.prizes[0]?.id,rank:w.rank||slots().find(x=>x.prizeId===w.prizeId)?.rank,at:w.at||null}));
+ fillBrand();save();renderEditor();render();applyBrand();if(winners.length)$("numberDisplay").textContent=ticketLabel(winners.at(-1));
+}
+function nextSlot(){return slots()[winners.length]||null;}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function validTicket(w){return config.mode==="multi"?config.series.some(r=>r.name===w.series&&w.number>=r.start&&w.number<=r.end):w.number>=1&&w.number<=config.ticketCount;}
+function ticketLabel(w){return (w.series?w.series+"-":"")+String(w.number);}
+function ticketHTML(w){return (w.series?`<span class="series-badge" style="background:${escapeHtml(w.color)}">${escapeHtml(w.series)}</span> `:"")+escapeHtml(w.number);}
+function seriesRow(r={name:"",color:"#2563eb",start:1,end:100}){const row=document.createElement("div");row.className="series-row";row.innerHTML=`<input aria-label="Nome serie" placeholder="Serie" maxlength="24" value="${escapeHtml(r.name)}"><input aria-label="Colore" type="color" value="${escapeHtml(r.color)}"><input aria-label="Numero iniziale" title="Da" type="number" min="1" max="1000000" value="${r.start}"><input aria-label="Numero finale" title="A" type="number" min="1" max="1000000" value="${r.end}"><button type="button" class="remove-prize">×</button>`;row.querySelector("button").onclick=()=>{row.remove();updateSeries();};$("seriesEditor").append(row);}
+function readSeries(){return [...$("seriesEditor").children].map(row=>{const [n,c,a,b]=row.querySelectorAll("input");return {name:n.value.trim(),color:c.value,start:Number(a.value),end:Number(b.value)};});}
+function updateSeries(){const multi=$("ticketMode").value==="multi";$("singleTickets").hidden=multi;$("multiTickets").hidden=!multi;$("seriesTotal").textContent="Totale biglietti: "+readSeries().reduce((a,r)=>a+Math.max(0,r.end-r.start+1),0);}
+$("ticketMode").onchange=updateSeries;$("seriesEditor").oninput=updateSeries;$("addSeries").onclick=()=>{seriesRow();updateSeries();};
+function renderEditor(){
+ $("ticketMode").value=config.mode;$("seriesEditor").replaceChildren();(config.series.length?config.series:[{name:"A",color:"#2563eb",start:1,end:500},{name:"B",color:"#dc2626",start:1,end:500}]).forEach(seriesRow);updateSeries();
+ $("ticketCountInput").value=config.ticketCount;
+ $("prizeEditor").innerHTML=config.prizes.map((p,i)=>`<div class="prize-edit-row" data-id="${escapeHtml(p.id)}"><input class="prize-description" aria-label="Descrizione premio ${i+1}" maxlength="180" value="${escapeHtml(p.description)}" placeholder="Descrizione del premio"><input class="prize-quantity" aria-label="Quantità premio ${i+1}" type="number" min="1" max="1000" step="1" value="${p.quantity}" title="Quantità"><button class="remove-prize" type="button" title="Rimuovi premio" aria-label="Rimuovi premio">×</button></div>`).join("");
+ const locked=winners.length>0;
+ $("ticketCountInput").disabled=locked;
+ $("addPrizeBtn").disabled=locked;
+ $("saveSettingsBtn").disabled=locked;
+ $("prizeEditor").querySelectorAll("input,button").forEach(el=>el.disabled=locked);
+ $("settingsLock").textContent=locked?"Configurazione bloccata: è già stata effettuata almeno un'estrazione. Per modificarla, azzera prima i risultati.":"Puoi modificare biglietti e premi finché non inizi l'estrazione. Dopo il primo numero, la configurazione viene bloccata per proteggere i risultati.";
+}
+function render(){
+ const allSlots=slots(), total=allSlots.length, count=winners.length, pct=total?count/total*100:0;
+ $("counter").textContent=`${count} / ${total} premi assegnati`;
+ $("progressText").textContent=`${Math.round(pct)}%`;
+ $("progressBar").style.width=pct+"%";
+ $("winnerCount").textContent=count;
+ $("currentPrize").textContent=(nextSlot()?`${nextSlot().rank}° premio · ${nextSlot().prize}`:null)||"Tutti i premi sono stati assegnati! 🎉";
+ $("drawBtn").disabled=count>=total||busy||total===0;
+ $("drawBtn").textContent=count>=total?"🎉 Estrazione completata":"🎁 Sorteggia il prossimo premio";
+ $("hint").textContent=count>=total?"Estrazione completata!":`Estrazione senza ripetizioni: ${config.ticketCount.toLocaleString("it-IT")} biglietti${config.mode==="multi"?" in "+config.series.length+" serie":""}.`;
+ let doneByPrize={};winners.forEach(w=>doneByPrize[w.prizeId]=(doneByPrize[w.prizeId]||0)+1);
+ let cursor=0;
+ $("prizeList").innerHTML=config.prizes.map((p,i)=>{
+  const completed=Math.min(doneByPrize[p.id]||0,p.quantity), isCurrent=nextSlot()?.prizeId===p.id;
+  cursor+=p.quantity;
+  return `<li class="${completed===p.quantity?'done':isCurrent?'current':''}"><span class="idx">${cursor-p.quantity+1}${p.quantity>1?"–"+cursor:""}</span><span>${escapeHtml(p.description)} <strong>× ${p.quantity}</strong>${completed?` · ${completed}/${p.quantity} estratti`:''}</span></li>`;
+ }).join("");
+ $("winnerRows").innerHTML=count?winners.map((w,i)=>`<tr><td>${w.rank}° premio<br><span style="color:#7188a8;font-size:.76rem">${escapeHtml(w.prize)}</span></td><td class="win-num">${ticketHTML(w)}</td></tr>`).join(""):'<tr><td colspan="2" class="empty">I numeri vincenti appariranno qui dopo le estrazioni.</td></tr>';
+ renderEditor();
+}
+function secureRandom(max){
+ const range=0x100000000, limit=range-(range%max), a=new Uint32Array(1);
+ do{crypto.getRandomValues(a);}while(a[0]>=limit);
+ return a[0]%max;
+}
+function ticketAt(index){if(config.mode!=="multi")return {number:index+1,series:"",color:""};for(const r of config.series){const size=r.end-r.start+1;if(index<size)return {number:r.start+index,series:r.name,color:r.color};index-=size;}throw Error("Indice non valido");}
+function uniqueNumber(){const used=new Set(winners.map(w=>JSON.stringify([w.series||"",w.number])));let t;do{t=ticketAt(secureRandom(config.ticketCount));}while(used.has(JSON.stringify([t.series,t.number])));return t;}
+function draw(){
+ if(busy||pending||!configured||!nextSlot())return;
+ if(!window.crypto?.getRandomValues){toast("Browser non compatibile");return;}
+ busy=true;$("drawBtn").disabled=true;$("resetBtn").disabled=true;
+ const target=uniqueNumber(),display=$("numberDisplay"),slot=nextSlot(),start=Date.now();display.classList.add("spinning");
+ const timer=setInterval(()=>{const elapsed=Date.now()-start;let t=ticketAt(secureRandom(config.ticketCount));if(config.mode==="multi"&&elapsed>=1100)t={...target,number:target.number===undefined?0:config.series.find(r=>r.name===target.series).start+secureRandom(config.series.find(r=>r.name===target.series).end-config.series.find(r=>r.name===target.series).start+1)};display.innerHTML=ticketHTML(t);if(elapsed>=2600){clearInterval(timer);display.classList.remove("spinning");display.innerHTML=ticketHTML(target);pending={...target,...slot};winners.push({...pending,at:new Date().toISOString()});save();busy=false;$("drawnNumber").innerHTML=ticketHTML(target);$("modalPrize").textContent=`${pending.rank}° premio · ${pending.prize}`;$("winnerModal").classList.add("show");}},75);
+}
+function celebrate(){
+ for(let i=0;i<65;i++){const el=document.createElement("i");el.className="confetti";el.style.left=Math.random()*100+"vw";el.style.background=["#0645ad","#f5c95c","#ffffff","#6aa7f4"][i%4];el.style.animationDelay=Math.random()*.7+"s";el.style.transform=`rotate(${Math.random()*180}deg)`;document.body.appendChild(el);setTimeout(()=>el.remove(),3300);}
+}
+function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600);}
+function saveSettings(){
+ if(winners.length){toast("Per modificare la configurazione devi prima azzerare l'estrazione.");return;}
+ const mode=$("ticketMode").value,series=mode==="multi"?readSeries():[];
+ if(mode==="multi"&&(!series.length||series.some(r=>!r.name||!Number.isInteger(r.start)||!Number.isInteger(r.end)||r.start<1||r.end<r.start||r.end>1000000)||new Set(series.map(r=>r.name.toLowerCase())).size!==series.length)){toast("Serie non valide: nomi univoci e intervalli interi da 1 a 1.000.000.");return;}
+ const ticketCount=mode==="multi"?series.reduce((a,r)=>a+r.end-r.start+1,0):Number($("ticketCountInput").value);
+ const rows=[...$("prizeEditor").querySelectorAll(".prize-edit-row")];
+ const prizes=rows.map(row=>({id:row.dataset.id,description:row.querySelector(".prize-description").value.trim(),quantity:Number(row.querySelector(".prize-quantity").value)}));
+ if(!Number.isInteger(ticketCount)||ticketCount<1||ticketCount>1000000){toast("Inserisci un numero di biglietti tra 1 e 1.000.000.");return;}
+ if(!prizes.length||prizes.some(p=>!p.description||!Number.isInteger(p.quantity)||p.quantity<1||p.quantity>1000)){toast("Ogni premio deve avere una descrizione e una quantità valida (1–1.000).");return;}
+ const total=prizes.reduce((sum,p)=>sum+p.quantity,0);
+ if(total>ticketCount){toast(`Hai impostato ${total} premi ma soltanto ${ticketCount} biglietti. Aumenta i biglietti o riduci i premi.`);return;}
+ config={ticketCount,prizes,mode,series};for(const [k,id] of Object.entries(fields))brand[k]=$(id).value.trim();if(!brand.title)brand.title="Lotteria";brand.logo=draftLogo;configured=true;save();render();applyBrand();toast(`Configurazione salvata: ${ticketCount} biglietti e ${total} premi da estrarre.`);
+}
+$("addPrizeBtn").addEventListener("click",()=>{
+ if(winners.length)return;
+ const row=document.createElement("div");row.className="prize-edit-row";row.dataset.id=makeId();
+ row.innerHTML='<input class="prize-description" aria-label="Descrizione nuovo premio" maxlength="180" placeholder="Descrizione del premio"><input class="prize-quantity" aria-label="Quantità nuovo premio" type="number" min="1" max="1000" value="1"><button class="remove-prize" type="button" title="Rimuovi premio" aria-label="Rimuovi premio">×</button>';
+ $("prizeEditor").appendChild(row);row.querySelector(".prize-description").focus();
+});
+$("prizeEditor").addEventListener("click",e=>{
+ if(e.target.classList.contains("remove-prize")&&!winners.length){
+  if($("prizeEditor").querySelectorAll(".prize-edit-row").length===1){toast("Deve esserci almeno un premio.");return;}
+  e.target.closest(".prize-edit-row").remove();
+ }
+});
+$("saveSettingsBtn").addEventListener("click",saveSettings);
+$("drawBtn").addEventListener("click",draw);
+$("confirmDraw").addEventListener("click",()=>{
+ if(!pending)return;
+ $("resetBtn").disabled=false;
+ pending=null;save();$("winnerModal").classList.remove("show");
+ $("numberDisplay").textContent=ticketLabel(winners[winners.length-1]);
+ render();celebrate();toast("Numero vincente registrato!");
+});
+
+$("printBtn").addEventListener("click",()=>window.print());
+$("csvBtn").addEventListener("click",()=>{
+ if(!winners.length){toast("Non ci sono ancora vincitori da esportare.");return;}
+ const rows=[["Premio","Categoria del premio","Serie","Numero vincente"],...winners.map(w=>[`${w.rank}°`,w.prize,w.series||"",w.number])];
+ const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+ const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));const a=document.createElement("a");a.href=url;a.download="lotteria-vincitori.csv";a.click();URL.revokeObjectURL(url);
+});
+function downloadWinnersGraphic(ratio){
+ if(!winners.length){toast("Effettua almeno un'estrazione prima di creare la grafica.");return;}
+ const perPage=ratio==="4:5"?6:11;const pages=Math.ceil(winners.length/perPage);for(let page=0;page<pages;page++){const entries=winners.slice(page*perPage,(page+1)*perPage);const W=1080,H=ratio==="4:5"?1350:1920,canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;
+ const ctx=canvas.getContext("2d"),bg=ctx.createLinearGradient(0,0,W,H);
+ bg.addColorStop(0,"#f8fbff");bg.addColorStop(.55,"#e5f0ff");bg.addColorStop(1,brand.bg);
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.strokeStyle=brand.primary;ctx.lineWidth=8;ctx.strokeRect(34,34,W-68,H-68);
+ ctx.fillStyle="#ffffffaa";ctx.beginPath();ctx.roundRect(65,65,W-130,H-130,34);ctx.fill();
+ const logo=document.querySelector(".crest");if(brand.logo&&logo&&logo.complete){try{ctx.drawImage(logo,W/2-63,95,126,155);}catch(e){}}
+ let y=brand.logo&&logo&&logo.complete?300:145;ctx.textAlign="center";ctx.fillStyle=brand.secondary;ctx.font="900 58px system-ui";ctx.fillText(brand.title.toUpperCase(),W/2,y,900);
+ y+=58;ctx.fillStyle=brand.primary;ctx.font="800 34px system-ui";ctx.fillText(brand.org,W/2,y,900);
+ y+=62;ctx.fillStyle="#9b7417";ctx.font="700 26px system-ui";ctx.fillText("NUMERI VINCENTI",W/2,y);
+ y+=42;ctx.fillStyle="#60799e";ctx.font="500 22px system-ui";ctx.fillText(brand.sub,W/2,y,900);y+=42;
+ const top=y,bottom=H-120,available=bottom-top,rowH=Math.min(104,available/Math.max(entries.length,1));
+ y=top+(available-rowH*entries.length)/2;
+ entries.forEach((w,i)=>{
+  const x=115,cw=W-230,cy=y+i*rowH;ctx.fillStyle=i%2===0?"#ffffff":"#edf5ff";ctx.beginPath();ctx.roundRect(x,cy,cw,rowH-9,18);ctx.fill();
+  ctx.textAlign="left";ctx.fillStyle=brand.primary;ctx.font="900 23px system-ui";ctx.fillText(`${w.rank}° PREMIO`,x+24,cy+31);
+  ctx.fillStyle="#173d75";let fs=23;ctx.font=`700 ${fs}px system-ui`;
+  while(ctx.measureText(w.prize).width>cw-270&&fs>15){fs--;ctx.font=`700 ${fs}px system-ui`;}
+  ctx.fillText(w.prize,x+24,cy+66,cw-310);ctx.textAlign="right";ctx.fillStyle=brand.primary;ctx.font="1000 48px system-ui";
+  ctx.fillStyle=w.color||brand.primary;ctx.fillText(ticketLabel(w),x+cw-24,cy+61,245);
+ });
+ ctx.textAlign="center";ctx.fillStyle="#426493";ctx.font="700 20px system-ui";ctx.fillText(brand.end,W/2,H-83,900);
+ const link=document.createElement("a");link.download=`numeri-vincenti-${ratio.replace(":","x")}-${page+1}.png`;link.href=canvas.toDataURL("image/png");link.click();}
+}
+$("poster45Btn").addEventListener("click",()=>downloadWinnersGraphic("4:5"));
+$("poster916Btn").addEventListener("click",()=>downloadWinnersGraphic("9:16"));
+$("resetBtn").addEventListener("click",()=>{
+ if(!confirm("Vuoi davvero cancellare tutti i numeri estratti e ricominciare da zero? Anche la configurazione verrà ripristinata."))return;
+ winners=[];pending=null;busy=false;configured=false;brand={...defaults};config={ticketCount:1000,mode:"single",series:[],prizes:DEFAULT_PRIZES.map((description,i)=>({id:"p"+(i+1),description,quantity:1}))};$("brandLogo").value="";save();$("numberDisplay").textContent="?";fillBrand();render();applyBrand();toast("Configura la nuova lotteria.");
+});
+load();
+</script>
+</body>
+</html>
